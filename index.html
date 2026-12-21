@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أسئلة قواعد البيانات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0f19;--card:rgba(26,37,53,.78);--line:#2c3b52;--ok:#00f5a0;--no:#ff6b6b;--c1:#00f2fe;--c2:#4facfe;--txt:#eef4ff;--mut:#93a4bd}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Cairo,Tahoma,sans-serif;color:var(--txt);min-height:100vh;line-height:1.7;
+background:radial-gradient(circle at 90% 0,rgba(0,242,254,.13),transparent 45%),radial-gradient(circle at 0 90%,rgba(79,172,254,.13),transparent 45%),var(--bg);background-attachment:fixed}
+main{max-width:680px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 32px}
+button,label{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.hidden{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.logo{width:84px;height:84px;margin:12px auto;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 0 40px rgba(0,242,254,.4)}
+h1{text-align:center;font-weight:900;font-size:1.9rem;background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--mut);margin-bottom:18px}
+.toggle{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:0 16px;margin-bottom:8px}
+.toggle input{width:24px;height:24px;accent-color:var(--c2)}
+h2{font-size:1.1rem;margin:20px 0 10px}
+.sec{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:58px;padding:10px 16px;margin-bottom:8px;text-align:start;font-weight:700}
+.sec small{color:var(--c1);white-space:nowrap}
+.btn{min-height:54px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:6px 16px;font-weight:700;width:100%}
+.btn.main{border:0;color:#06121f;font-weight:900;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.btn:disabled{opacity:.4;cursor:default}
+.top{position:sticky;top:env(safe-area-inset-top);z-index:5;padding:10px 14px;margin-bottom:14px;background:rgba(26,37,53,.94)}
+.stats{display:flex;justify-content:space-between;font-weight:700;font-variant-numeric:tabular-nums}
+.g{color:var(--ok)}.r{color:var(--no)}
+.bar{height:7px;background:var(--line);border-radius:9px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .35s}
+#qcard{padding:18px;animation:in .3s ease;touch-action:pan-y}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+#qtag{color:var(--c1);font-size:.85rem}
+#qtext{font-size:1.18rem;font-weight:700;margin-bottom:14px;white-space:pre-line;unicode-bidi:plaintext}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 12px;margin-top:10px;border:1px solid var(--line);border-radius:14px;background:#111a29;text-align:start;font-weight:600}
+.opt b{flex:none;width:32px;height:32px;border-radius:9px;background:var(--line);display:grid;place-items:center}
+.opt span{unicode-bidi:plaintext}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:rgba(0,245,160,.16)}.opt.ok b{background:var(--ok);color:#052016}
+.opt.no{border-color:var(--no);background:rgba(255,107,107,.16)}.opt.no b{background:var(--no);color:#2a0606}
+.pop{animation:pop .35s}.shake{animation:shake .4s}
+@keyframes pop{50%{transform:scale(1.035)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#quit{margin-top:10px;color:var(--mut)}
+.nav{margin-top:14px}
+.nav div{display:flex;gap:10px}
+.ring{--p:0;width:180px;height:180px;margin:10px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c1) calc(var(--p)*1%),var(--line) 0)}
+.ring span{width:146px;height:146px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:2.3rem;font-weight:900}
+#grade{text-align:center;font-size:1.5rem;font-weight:900}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;text-align:center}
+.three .card{padding:10px}.three b{display:block;font-size:1.3rem}
+.log{padding:14px;margin-bottom:10px}.log p{white-space:pre-line;unicode-bidi:plaintext}
+.actions{display:grid;gap:10px;margin-top:18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="menu">
+  <div class="logo"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#06121f" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div>
+  <h1>أسئلة قواعد البيانات</h1>
+  <p class="sub">اختر جزءاً أو ابدأ الاختبار الشامل</p>
+  <label class="card toggle">خلط الأسئلة عشوائياً<input type="checkbox" id="shuffleQ"></label>
+  <label class="card toggle">خلط ترتيب الاختيارات<input type="checkbox" id="shuffleO" checked></label>
+  <label class="card toggle">تفعيل مؤقت الاختبار<input type="checkbox" id="useTimer" checked></label>
+  <h2>الأجزاء</h2>
+  <div id="sections"></div>
+  <button class="btn main" id="all"></button>
+</section>
+
+<section id="quiz" class="hidden">
+  <div class="card top">
+    <div class="stats"><span class="g">✓ <span id="nOk"></span></span><span class="r">✗ <span id="nNo"></span></span><span id="time">00:00</span><span id="pos" dir="ltr"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+  </div>
+  <div class="card" id="qcard"><div id="qtag"></div><p id="qtext"></p><div id="opts"></div></div>
+  <nav class="nav"><div><button class="btn" id="prev">السابق</button><button class="btn main" id="next"></button></div></nav>
+  <button class="btn" id="quit">إنهاء والعودة للقائمة</button>
+</section>
+
+<section id="result" class="hidden">
+  <div class="ring" id="ring"><span id="pct">0%</span></div>
+  <p id="grade"></p>
+  <div class="three">
+    <div class="card g">صحيح<b id="rOk"></b></div>
+    <div class="card r">خطأ<b id="rNo"></b></div>
+    <div class="card">الوقت<b id="rTime"></b></div>
+  </div>
+  <p class="sub" id="skipped"></p>
+  <h2>سجل الأخطاء</h2>
+  <div id="log"></div>
+  <div class="actions">
+    <button class="btn main" id="retryWrong">إعادة اختبار الأخطاء فقط</button>
+    <button class="btn" id="retry">إعادة نفس الاختبار</button>
+    <button class="btn" id="home">القائمة الرئيسية</button>
+  </div>
+</section>
+</main>
+
+<script>
+// كل سطر: السؤال | 4 اختيارات | فهرس الإجابة (يُترك إن كان 0) — العلامة ~ سطر جديد
+const RAW = `
+لا يعتبر من أنواع البيانات:|Yes/No|OLE Object|Sort|Memo|2
+في تصميم ورسم (ERD) يمثل المستطيل:|الكيانات|الصفات|العلاقات|المفتاح الأساسي
+المرحلة التي تحدد الكيانات والصفات والمفتاح الأساسي وتربط الكيانات بعلاقات هي:|ERD|العلاقات|الاستعلامات|غير ذلك
+تتكون الجداول من:|الحقول والسجلات|النماذج والتقارير|الخلايا فقط|الاستعلامات
+الشخص الذي يحدد صلاحيات الوصول إلى قواعد البيانات هو:|مدير قواعد البيانات|محلل النظام|المصمم|المبرمج
+مجموعة متكاملة من البرامج التي تدير قاعدة البيانات وتتحكم فيها هي:|نظم إدارة قواعد البيانات|نظم الإدارة|نظم المعلومات|النماذج
+النظام الذي لابد فيه من البدء من الجذر للوصول إلى أي سجل، سواء للإضافة أو الاستعلام أو الحذف أو التعديل:|قواعد البيانات الهرمية|قواعد البيانات العلائقية|قواعد البيانات الشبكية|لا شيء مما سبق
+لكتابة نص طويل جداً نستخدم نوع البيانات:|مذكرة Memo|Text|ارتباط تشعبي Hyperlink|رقم Number
+لغة معالجة البيانات DML تعد من عناصر:|لغة الاستعلام|معالج الاستعلام|برامج التطبيقات|لغة تعريف البيانات
+الذي يربط بين الكيانات هو:|العلاقة|الخاصية|الكيان|الجدول
+الشخص الذي يجمع متطلبات العميل ويجري المقابلات وينظم الاستقصاءات هو:|محلل النظام|مدير قواعد البيانات|المصمم|المبرمج
+مستوى المخطط الذي يتعامل مع المستخدم النهائي هو:|المخطط الخارجي|المفتاح الخارجي|المخطط الداخلي|المستوى الافتراضي
+قواعد المنطق المستخدمة لضمان اتساق البيانات وتجنب الأخطاء تسمى:|القيود|العلاقات|الخاصية|الفهارس
+المرحلة الثالثة في بناء قاعدة البيانات: إنشاء ... على الحاسب.|قاعدة البيانات|تقارير|استعلامات|مخططات
+... يفسر استعلامات المستخدمين ويحولها إلى أوامر يمكن لقاعدة البيانات فهمها وتنفيذها وإرجاع النتيجة الصحيحة.|معالج الاستعلام|لغة الاستعلام|صلاحيات الوصول|محرك التخزين
+مجموعة الأوامر التي يمكن استخدامها لتحديد وتعديل الهيكلية أو البنية العامة لقاعدة البيانات:|لغة تعريف البيانات|لغة الاستعلام|معالج الاستعلام|لغة التحكم
+إدراج / إضافة بيانات، تحديث / تعديل بيانات، حذف بيانات، استرجاع / استعلام عن بيانات من وظائف:|DML|DDL|DCL|TCL
+هي عبارة عن قواعد بيانات، ونظم إدارة قواعد البيانات، وبرامج التطبيقات ضمنه:|نظم قواعد البيانات|المخططات|الجداول|المعلومات
+أي مستوى من مخطط قواعد البيانات يتعامل مع المستخدم النهائي؟|المخطط الخارجي|المخطط الداخلي|المستوى الافتراضي|المفتاح الخارجي
+أي مستوى من مخطط قواعد البيانات يتعامل مع المبرمجين والمصممين؟|المخطط الداخلي|المخطط الخارجي|المستوى الافتراضي|المفتاح الخارجي
+هو الشخص الذي يقوم بتحديد صلاحيات الوصول لقواعد البيانات:|مدير قواعد البيانات|محلل النظام|المصمم|المبرمج
+هو الشخص الذي يقوم بتجميع متطلبات العمل واحتياجاته وإجراء المقابلات وتنظيم الاستبيان:|محلل النظام|المصمم|المبرمج|مدير قواعد البيانات
+هو الشخص الذي يقوم بتصميم واجهة قواعد البيانات ومخرجاتها:|المصمم|محلل النظام|المبرمج|المستخدم النهائي
+هم الأشخاص الذين يستخدمون نظام قواعد البيانات وإمكانياته والاستفادة من المعلومات:|المستخدمون|مديرو قواعد البيانات|محللو النظام|المبرمجون
+من الخدمات التي تقدمها نظم إدارة قواعد البيانات:|تحليل البيانات|تنظيف البيانات الأولية|النسخ الاحتياطي والتحكم بالوصول|جميع ما سبق|3
+من المميزات الأساسية لنظم إدارة قواعد البيانات:|تشغيل معاملات|تحليل البيانات|النسخ الاحتياطي|ليس مما سبق
+من أول المراحل في تصميم نظم قواعد البيانات:|تحليل البيانات وتصميمها|النسخ الاحتياطي|تطبيق البيانات وتخزينها|ليس مما سبق
+تحليل الوضع الحالي وتحديد المشكلة وتحديد الأهداف من مراحل:|الدراسة المبدئية للنظام القائم|تصميم النظام القائم|تنفيذ النظام القائم|ليس مما سبق
+حقل سعر المنتج في قاعدة بيانات السوبر ماركت يكون من نوع:|Currency|Memo|Text|Yes/No
+لا تعتبر من أنواع البيانات:|Sort|Date/Time|Yes/No|OLE Object
+تتيح لك عرض البيانات من الجداول بناءً على حقل محدد معين، بينما استخدامها:|Query (الاستعلام)|Form (النموذج)|Memo|Macro
+لكتابة نص طويل جداً، غالباً نستخدم نوع البيانات ذات الحقل:|Memo|Text|Currency|OLE Object
+أي مما يأتي لا يُعتبر من كائنات قاعدة البيانات؟|واجهة المستخدم|الجداول|الاستعلامات|النماذج
+هي خاصية تُستخدم للتمييز بين السجلات المختلفة داخل قاعدة البيانات، وتمنع تكرارها:|المفتاح الأساسي|المفتاح الخارجي|المفتاح الثانوي|المفتاح الداخلي
+هي الخاصية التي تستخدم للربط بين الجداول لإنشاء العلاقات:|المفتاح الخارجي|المفتاح الأساسي|المفتاح الثانوي|المفتاح الداخلي
+تعتبر ... هي الوحدة الأساسية لإنشاء قاعدة بيانات:|الجداول|النماذج|التقارير|لا شيء مما سبق
+من أمثلة البيانات:|الاسم|إجمالي الراتب|إجمالي الرصيد|مجموع الدرجات
+من أمثلة المعلومات:|إجمالي الراتب|الاسم|الخصومات|لا شيء مما سبق
+من أنواع العلاقات:|الثنائية|الأحادية|متعددة الأطراف|جميع ما سبق|3
+هي التي تربط بين الكيانات:|العلاقات|متوازي الأضلاع|مستطيل|دائرة
+تتكون قاعدة البيانات من مجموعة من:|الجداول|السجلات|الملفات|لا شيء مما سبق
+الجداول تتكون من مجموعة من:|الصفوف والأعمدة (السجلات والحقول)|الخلايا فقط|النماذج|لا شيء مما سبق
+الصف في الجدول يحتوي على مجموعة من:|الحقول|الحروف|البيانات|السجلات
+الكائن الذي يتم تخزين البيانات داخله في قاعدة البيانات هو:|Tables (الجداول)|Forms (النماذج)|Queries (الاستعلامات)|Reports (التقارير)
+برامج تستخدم لتنظيم الملفات داخل قاعدة البيانات بشكل بسيط يسهل استرجاعه:|نظام إدارة قواعد البيانات|البيانات|المعلومة|لا شيء مما سبق
+مجموعة متكاملة من البرامج التي تتولى إدارة قاعدة البيانات والتحكم فيها:|نظام إدارة قواعد البيانات|نظم المعلومات|نظم الإدارة|نظم المعرفة
+ليست من العمليات التي تقوم بها نظم إدارة قواعد البيانات:|التصفح|الإضافة|التعديل|الاستعلام
+واجهة تعامل المستخدم مع قاعدة البيانات وهي الوسيط بين المستخدم والجداول:|النماذج|التقارير|الاستعلامات|الجداول
+تسمى الواجهة المستخدمة لعرض بيانات قاعدة البيانات وأيضاً إدخال البيانات:|النماذج|التقارير|الجداول|الاستعلامات
+عمليات تجرى على قواعد البيانات بهدف استرجاع المعلومات منها:|الاستعلام|النماذج|التقارير|الجداول
+لكل سجل في الجدول الأول يقابله سجل في الجدول الثاني، علاقة:|واحد إلى واحد|واحد إلى اثنين|واحد لمتعدد|متعدد المتعدد
+في قاعدة بيانات المدرسة، عندما يدرس مدرس واحد أكثر من مادة والمادة يأخذها أكثر من طالب يمثل ذلك بعلاقة:|متعدد المتعدد|واحد إلى واحد|واحد لمتعدد|واحد إلى اثنين
+اسم الطالب ورقم السجل المدني والعمر في جدول الطلاب جميعها أمثلة على:|بيانات|التقارير|قاعدة بيانات|سجلات
+في قاعدة بيانات المدرسة، الطالب يأخذ أكثر من مادة والمادة يأخذها أكثر من طالب يمثل ذلك بعلاقة:|متعدد المتعدد|لا توجد علاقة|واحد لمتعدد|واحد لواحد
+أي من التالي يمكن استخدامه كمفتاح أساسي في جدول المواد لقاعدة المدرسة؟|رقم المادة|عدد الحصص|الصف|اسم المادة
+في قاعدة البنك، العميل يأخذ أكثر من حساب والحساب يملكه عميل يمثل ذلك بعلاقة:|واحد لمتعدد|لا توجد علاقة|متعدد المتعدد|واحد لواحد
+... هو المكون الأساسي للنظام DBMS وهو المسؤول عن التفاعل مع نظام الملفات.|محرك التخزين|برامج التطبيقات|برامج النظام|المعدات
+وهو المسؤول عن التفاعل مع نظام الملفات الذي يخزن البيانات على مستوى نظام التشغيل حيث تمر جميع الاستعلامات التي تتفاعل مع البيانات الأساسية عبر:|محرك التخزين|معالج الاستعلام|لغة الاستعلام|برامج التطبيقات
+لغة معالجة البيانات DML تتكون من عناصر:|لغة الاستعلام|محرك التخزين|معالج الاستعلام|برامج التطبيقات
+... هي مجموعة الأوامر التي يمكن استخدامها لتحديد وتعديل البنية أو البنية العامة لقاعدة البيانات.|لغة تعريف البيانات|ليس مما سبق|لغة الاستعلام|لغة البرمجة
+لغة التحكم في البيانات Data Control Language أو اختصاراً DCL هي المسؤولة عن:|صلاحيات الوصول|محرك التخزين|معالج الاستعلام|لغة الاستعلام
+... هي التي تقوم بالتراجع عن التغيرات التي قمنا بها أو حفظ وتثبيت هذه التغيرات.|TCL|DDL|DCL|DML
+دور الوسيط بين قاعدة البيانات وبين الاستعلامات التي يجريها المستخدم على قاعدة البيانات يلعب:|معالج الاستعلام|محرك التخزين|لغة الاستعلام|صلاحيات الوصول
+يفسر استعلامات المستخدمين ويحولها إلى أوامر يمكن لقاعدة البيانات فهمها وتنفيذها وإرجاع النتيجة الصحيحة:|معالج الاستعلام|لغة الاستعلام|محرك التخزين|صلاحيات الوصول
+يعتقد البعض من أن قواعد البيانات العلائقية سميت بذلك لوجود ترابط بين:|الجداول|الاستعلامات|ربط منطقي|أ وب معاً
+المرحلة الثانية تحويل نموذج الكيان والعلاقة الرابطة (ERD) إلى:|الجداول|الاستعلامات|ربط منطقي|أ، ب معاً
+المرحلة الثالثة إنشاء ... على الحاسب.|قاعدة البيانات|استعلامات|تقارير|ليس مما سبق
+... هو أحد خصائص أو صفات الكيان وتكون قيمته وحيدة في كل سجل.|المفتاح الأساسي|المفتاح الثانوي|المفتاح الغريب|المفتاح الخارجي
+... هي قواعد المنطق التي يتم استخدامها لضمان اتساق البيانات أو تجنب بعض الأخطاء عند إجراء عمليات على البيانات.|القيود|الخصائص|الكيانات|العلاقات
+... هي المرحلة التي يتم فيها تحديد الكيانات والصفات والصفة التي تكون مفتاحاً أساسياً، وتحديد نوع العلاقة.|ERD|DML|DCL|العلاقات
+في تصميم ورسم (ERD) يمثل الشكل البيضاوي المزدوج:|الصفة متعددة القيمة|الصفات|الصفة المميزة|لا شيء مما سبق
+... هو الذي يشير إلى عدة أشياء منها قواعد البيانات، ويشير أيضاً لخادم قاعدة البيانات.|نظام قواعد البيانات|المعلومة|DDL|البيانات
+يعتبر اختيار نظام لإدارة قواعد البيانات من:|أهمية التصميم|الخصائص التصميم|صفات التصميم|ليس مما سبق
+هي عمليات إنشاء الجداول والمستخدمين والصلاحيات وتحميل البرامج والتطبيقات في البيئة الحقيقية للنظام:|تنفيذ النظام|فحص وتقييم النظام|متابعة النظام|تحليل النظام
+... هو الذي يتم فيه تحديد الطريقة الفيزيائية أو المنطقية التي يتم تخزين البيانات بها على Hard Disk.|المستوى الداخلي|المستوى الخارجي|المفتاح الخارجي|مشغل النظام
+يقوم ... بإجراء الاختبارات وتحليل تقييم الأداء، وضمان تقيد البرامج والتطبيقات بالمعايير المحددة.|مصمم النظام|محلل النظام|مبرمج النظام|ليس شيء مما سبق
+... مستودع للبيانات مخزنة في ملف أو مجموعة من الملفات المترابطة.|قواعد البيانات|الجداول|البرامج|كل ما سبق
+سجل الطالب حيث أن كل سجل يحتوي على بيانات الطالب مقسمة إلى:|حقول|خلايا|مستودعات|لا شيء مما سبق
+البيانات لن تعطينا أي معلومات بدون تعريف:|Metadata|Processing|Designing|Field constraints
+تعرف الضوابط على العلاقات بـ:|Relational constraints|Data types|Field constraints|ليس شيء مما سبق
+يؤدي بسبب انقطاع التيار الكهربائي أو توقف النظام بأكمله إلى تلف أو فقد بيانات لذا يجب عمل:|Backup / Recovery (أ، ب معاً)|Integration|Analysis|Data Integrity
+... يسمح بإدخال بيانات رقمية ونصية والمسافات والرموز الخاصة ولا يمكن إجراء العمليات الحسابية.|Text|Memo|Short text / Char|Currency
+... هي التخزين الرئيسي Primary Storage الوصول العشوائي.|RAM|HDD|ROM|SSD
+التخزين الثانوي Secondary Storage التخزين الدائم هو:|HDD|RAM|ROM|Cache
+يتم فيه حفظ البيانات على ... والذي يحتفظ بها حتى بعد فصل التيار الكهربائي.|القرص الصلب / HDD|القرص المرن|RAM|ROM
+المكون المسئول عن التخزين الفعلي للملفات والبيانات على وسائط التخزين هو:|محرك التخزين (Storage Engine)|معالج الاستعلامات (Query Processor)|محرك التحسين (Optimization Engine)|أدوات المبرمج
+لغات SQL التي تستخدم لإعطاء الصلاحيات وإنشاء المستخدمين وتحديد من يملك حق الوصول هي:|Data Control Language (DCL)|DDL|DML|TCL
+المكون الذي تظهر من خلاله مخرجات ونواتج تنفيذ الاستعلامات والبرمجة للمستخدم هو:|معالج الاستعلامات (Query Processor)|محرك التخزين|لغة الاستعلام|محرك التحسين
+المكون الذي يختص بتحسين أداء الاستعلامات وتجهيز التقارير المطبوعة هو:|محرك التحسين (Optimization Engine)|معالج الاستعلامات|مدير البيانات|لغة التعريف DDL
+عند كتابة استعلام عن حقل مركب يحتوي على مسافات (مثل: حد السحب اليومي):|تحاط الحقول المركبة بالأقواس المربعة [ ] وتراعي التسمية الدقيقة كما هي معرفة في الجدول|تكتب الحقول بدون أقواس|يستخدم القوس الدائري ( )|يُستخدم القوس الهلالي { }
+أي من الرموز التالية يُستخدم للعمليات والتوابع التجميعية مثل (SUM, AVG, MAX) ؟|السيجما (Σ)|الباي (Π)|دلتا|رو (ρ)
+ماذا تفعل جملة SQL التالية؟~INSERT INTO Customers ([customer_name], job, phone) VALUES ('Ahmed Samy Ali', 'Accountant', '01012345678');|إدراج بيانات في جدول|استرجاع بيانات من جدول|تحديث بيانات في جدول|حذف بيانات من جدول
+الغرض من قيد UNIQUE عند تطبيقه على عمود البريد الإلكتروني في جدول العملاء هو:|منع تكرار القيم|السماح بتكرار القيم|يُمنع إدخال البيانات|يتطلب القيم NULL
+يتطلب قيد NOT NULL على عمود اسم العميل أن:|يجب إدخال قيمة (ألا يُترك فارغاً)|ألا يجب أن تتكرر القيم|ألا يجب إدخال أي قيمة|يمنع إدخال البيانات
+تكون لغة التحكم في البيانات (Data Control Language - DCL) مسؤولة بشكل أساسي عن:|أذونات وصلاحيات الوصول|التحكم في المعاملات|معالج الاستعلامات|محرك التخزين
+ماذا تعني جملة SQL التالية؟~ALTER TABLE Accounts DROP COLUMN currency;|حذف عمود|حذف صف|حذف سجل|حذف جدول
+`;
+const SECTIONS = [["الجزء الأول",24],["الجزء الثاني",24],["الجزء الثالث",24],["الجزء الرابع",24]];
+
+const LINES = RAW.trim().split("\n");
+let start = 0;
+const QUESTIONS = SECTIONS.flatMap(([name, count]) => {
+  const part = LINES.slice(start, start += count);
+  return part.map(line => {
+    const p = line.split("|");
+    return { section: name, q: p[0].replace("~", "\n"), options: p.slice(1, 5), answerIndex: Number(p[5] || 0) };
+  });
+});
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmt = s => String(s / 60 | 0).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+const vibrate = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+let source = [], quiz = [], index = 0, startTime = 0, clock, advance, ringFrame, screen = "menu";
+
+function show(name) {
+  screen = name;
+  ["menu", "quiz", "result"].forEach(id => $(id).classList.toggle("hidden", id !== name));
+  scrollTo(0, 0);
+}
+function stop() { clearInterval(clock); clearTimeout(advance); cancelAnimationFrame(ringFrame); }
+const elapsed = () => Math.floor((Date.now() - startTime) / 1000);
+
+// الاختيارات التي تشير إلى غيرها («جميع ما سبق»، «أ وب معاً») تبقى في النهاية عند الخلط
+function prepare(q) {
+  let order = [0, 1, 2, 3];
+  if ($("shuffleO").checked) {
+    const last = order.filter(i => /غير ذلك|مما سبق|ما سبق|معاً\)?$/.test(q.options[i]) && !q.options[i].startsWith("Backup"));
+    order = shuffle(order.filter(i => !last.includes(i))).concat(last);
+  }
+  return { base: q, q: q.q, section: q.section, options: order.map(i => q.options[i]), answer: order.indexOf(q.answerIndex), picked: null };
+}
+
+function begin(list) {
+  stop();
+  source = list;
+  quiz = list.map(prepare);
+  if ($("shuffleQ").checked) shuffle(quiz);
+  index = 0;
+  startTime = Date.now();
+  $("time").textContent = "00:00";
+  $("time").classList.toggle("hidden", !$("useTimer").checked);
+  clock = setInterval(() => $("time").textContent = fmt(elapsed()), 500);
+  show("quiz");
+  render();
+}
+
+function counts() {
+  const ok = quiz.filter(x => x.picked === x.answer).length;
+  const done = quiz.filter(x => x.picked !== null).length;
+  return { ok, no: done - ok, skipped: quiz.length - done };
+}
+
+function render(effect) {
+  const item = quiz[index], c = counts();
+  $("nOk").textContent = c.ok;
+  $("nNo").textContent = c.no;
+  $("pos").textContent = (index + 1) + " / " + quiz.length;
+  $("prog").style.width = (index + 1) / quiz.length * 100 + "%";
+  $("qtag").textContent = item.section;
+  $("qtext").textContent = item.q;
+  $("opts").replaceChildren(...item.options.map((text, i) => {
+    const b = el("button", "opt");
+    b.append(el("b", "", i + 1), el("span", "", text));
+    if (item.picked !== null) {
+      b.disabled = true;
+      if (i === item.answer) b.classList.add("ok");
+      else if (i === item.picked) b.classList.add("no");
+      if (effect && i === item.picked) b.classList.add(i === item.answer ? "pop" : "shake");
+    }
+    b.onclick = () => choose(i);
+    return b;
+  }));
+  $("prev").disabled = index === 0;
+  $("next").textContent = index === quiz.length - 1 ? "إنهاء الاختبار" : "التالي";
+}
+
+function choose(i) {
+  const item = quiz[index];
+  if (!item || item.picked !== null || i >= item.options.length) return;
+  item.picked = i;
+  const right = i === item.answer;
+  vibrate(right ? 25 : [60, 40, 60]);
+  render(true);
+  advance = setTimeout(next, right ? 900 : 1800);
+}
+
+function go(i) {
+  clearTimeout(advance);
+  if (i < 0 || i >= quiz.length) return;
+  index = i;
+  render();
+  const card = $("qcard");
+  card.style.animation = "none";
+  card.offsetWidth;
+  card.style.animation = "";
+  scrollTo(0, 0);
+}
+const next = () => index === quiz.length - 1 ? finish() : go(index + 1);
+
+function finish() {
+  stop();
+  const time = elapsed(), c = counts(), pct = Math.round(c.ok / quiz.length * 100);
+  $("rOk").textContent = c.ok;
+  $("rNo").textContent = c.no;
+  $("rTime").textContent = fmt(time);
+  $("skipped").textContent = c.skipped ? "أسئلة بدون إجابة: " + c.skipped : "";
+  $("grade").textContent = pct >= 90 ? "ممتاز" : pct >= 80 ? "جيد جداً" : pct >= 70 ? "جيد" : pct >= 60 ? "مقبول" : "يحتاج إلى مراجعة";
+  const wrong = quiz.filter(x => x.picked !== null && x.picked !== x.answer);
+  $("log").replaceChildren(...wrong.map(x => {
+    const d = el("div", "card log");
+    d.append(el("p", "", x.q), el("p", "r", "✗ إجابتك: " + x.options[x.picked]), el("p", "g", "✓ الصحيحة: " + x.options[x.answer]));
+    return d;
+  }));
+  if (!wrong.length) $("log").append(el("p", "sub", "لا توجد أخطاء مسجلة."));
+  $("retryWrong").disabled = !wrong.length;
+  $("retryWrong").onclick = () => begin(wrong.map(x => x.base));
+  show("result");
+  const t0 = performance.now();
+  const step = t => {
+    const v = Math.round(pct * Math.min(1, Math.max(0, (t - t0) / 1000)));
+    $("ring").style.setProperty("--p", v);
+    $("pct").textContent = v + "%";
+    if (v < pct) ringFrame = requestAnimationFrame(step);
+  };
+  step(t0);
+  if (pct) ringFrame = requestAnimationFrame(step);
+}
+
+SECTIONS.forEach(([name, count]) => {
+  const b = el("button", "card sec");
+  b.append(el("span", "", name), el("small", "", "عدد الأسئلة: " + count));
+  b.onclick = () => begin(QUESTIONS.filter(q => q.section === name));
+  $("sections").append(b);
+});
+$("all").className = "btn main";
+$("all").textContent = "ابدأ الاختبار الشامل (" + QUESTIONS.length + " سؤالاً)";
+$("all").onclick = () => begin(QUESTIONS);
+$("prev").onclick = () => go(index - 1);
+$("next").onclick = next;
+$("quit").onclick = $("home").onclick = () => { stop(); show("menu"); };
+$("retry").onclick = () => begin(source);
+
+// لوحة المفاتيح: 1-4 للاختيار، السهم الأيسر للتالي والأيمن للسابق
+addEventListener("keydown", e => {
+  if (screen !== "quiz" || e.ctrlKey || e.metaKey || e.altKey) return;
+  const n = "1234".indexOf(e.key) >= 0 ? Number(e.key) : "١٢٣٤".indexOf(e.key) + 1;
+  if (n > 0) choose(n - 1);
+  else if (e.key === "ArrowLeft") next();
+  else if (e.key === "ArrowRight") go(index - 1);
+});
+
+// السحب: إلى اليمين للتالي، إلى اليسار للسابق (مثل الكتاب العربي)
+let touch = null;
+$("quiz").addEventListener("touchstart", e => touch = e.touches.length === 1 ? e.touches[0] : null, { passive: true });
+$("quiz").addEventListener("touchend", e => {
+  if (!touch) return;
+  const dx = e.changedTouches[0].clientX - touch.clientX, dy = e.changedTouches[0].clientY - touch.clientY;
+  touch = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  if (dx < 0) go(index - 1);
+  else if (index < quiz.length - 1) go(index + 1);
+}, { passive: true });
+</script>
+</body>
+</html>
