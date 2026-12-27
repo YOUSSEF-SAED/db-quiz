@@ -382,7 +382,8 @@
         transition: none !important
       }
     }
-    #earth {
+    #earth,
+    #earth3d {
       position: fixed;
       inset: 0;
       width: 100%;
@@ -395,6 +396,7 @@
 
 <body>
   <canvas id="earth" aria-hidden="true"></canvas>
+  <canvas id="earth3d" aria-hidden="true"></canvas>
   <script>
     // خلفية متحركة: كوكب الأرض
     (() => {
@@ -450,6 +452,11 @@
         const move = still ? 0 : k;
         const R = Math.min(w * .58, h * .4) * (good ? 1 + .09 * Math.sin((1 - move) * Math.PI) * (move ? 1 : 0) : 1);
         const cx = w / 2 + (mood && !good ? Math.sin(t / 30) * 22 * move * move : 0), cy = h * .58;
+        if (window.globe3d) {
+          window.globe3d(cx, cy, R, t / 9000 + boost - .55, k, good ? 1 : mood ? -1 : 0);
+          if (mood) effects();
+          return;
+        }
         const glow = g.createRadialGradient(cx, cy, R * .9, cx, cy, R * 1.25);
         glow.addColorStop(0, `rgba(${rgb},${.35 + .55 * k})`); glow.addColorStop(1, `rgba(${rgb},0)`);
         circle(cx, cy, R * 1.25, glow);
@@ -462,7 +469,9 @@
           const y = sy * ct - z0 * st, z = sy * st + z0 * ct;
           if (z > 0) circle(cx + x * R, cy - y * R, R * .017 * (.45 + .55 * z), ice ? `rgba(230,245,255,${.3 + .6 * z})` : mood && !good ? `rgba(255,110,80,${.3 + .65 * z})` : `rgba(46,204,130,${.3 + .65 * z})`);
         }
-        if (!mood) return;
+        if (mood) effects();
+
+        function effects() {
         g.fillStyle = `rgba(${rgb},${.2 * k})`; g.fillRect(0, 0, w, h);
         if (still) return;
         g.strokeStyle = `rgba(${rgb},${k})`; g.lineWidth = 5 * k;
@@ -472,6 +481,7 @@
             const a = i * Math.PI / 14, d = R * (1 + (1 - k) * (i % 2 ? .9 : .6));
             circle(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 5 * k + 1, `rgba(${i % 2 ? "255,215,90" : rgb},${k})`);
           }
+        }
       }
       function frame(t) {
         requestAnimationFrame(frame);
@@ -483,6 +493,98 @@
       addEventListener("resize", size);
       size();
       if (!still) requestAnimationFrame(frame);
+    })();
+  </script>
+
+  <script>
+    // كوكب واقعي بصور الأقمار الصناعية (يحتاج إنترنت)، وبدونه يظهر كوكب النقط
+    (() => {
+      const cv = document.getElementById("earth3d");
+      const gl = cv.getContext("webgl");
+      if (!gl) return;
+      const BASE = "https://cdn.jsdelivr.net/";
+      const URLS = [
+        BASE + "npm/three-globe@2.31.0/example/img/earth-blue-marble.jpg",
+        BASE + "npm/three-globe@2.31.0/example/img/earth-night.jpg",
+        BASE + "gh/mrdoob/three.js@r128/examples/textures/planets/earth_clouds_1024.png"
+      ];
+      const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+      const FS = `precision highp float;
+        uniform sampler2D day, night, cloud;
+        uniform vec3 ball, tint;   // المركز ونصف القطر، ولون التفاعل
+        uniform float spin, k;
+        const float PI = 3.14159265;
+        vec2 map(vec3 p, float a) {
+          return vec2(fract((atan(p.x, p.z) - a) / (2. * PI) + .5), .5 - asin(clamp(p.y, -1., 1.)) / PI);
+        }
+        void main() {
+          vec2 q = (gl_FragCoord.xy - ball.xy) / ball.z;
+          float d = length(q);
+          vec3 air = mix(vec3(.3, .65, 1.), tint, k);
+          float halo = smoothstep(1.22, 1., d) * (.45 + .5 * k);
+          if (d > 1.) { gl_FragColor = vec4(air * halo, halo); return; }
+          vec3 n = vec3(q, sqrt(1. - d * d));
+          float c = cos(.38), s = sin(.38); // ميل المحور
+          vec3 p = vec3(n.x, n.y * c + n.z * s, n.z * c - n.y * s);
+          float light = dot(n, normalize(vec3(-.55, .35, .75)));
+          float sun = smoothstep(-.15, .35, light);
+          vec3 land = texture2D(day, map(p, spin)).rgb;
+          float cl = texture2D(cloud, map(p, spin * 1.25)).r * texture2D(cloud, map(p, spin * 1.25)).a;
+          vec3 col = mix(land, vec3(1.), cl * .85) * (.12 + 1.1 * max(light, 0.));
+          col += texture2D(night, map(p, spin)).rgb * (1. - sun) * (1. - cl) * .9; // أنوار المدن ليلاً
+          col += air * pow(1. - n.z, 2.5) * (.35 + .65 * sun);
+          col = mix(col, col * .5 + tint * .7, k * .5);
+          gl_FragColor = vec4(col, 1.);
+        }`;
+      const prog = gl.createProgram();
+      for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh);
+      }
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      const U = n => gl.getUniformLocation(prog, n);
+      const uBall = U("ball"), uTint = U("tint"), uSpin = U("spin"), uK = U("k");
+      const MAX = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+
+      Promise.all(URLS.map(url => new Promise((ok, fail) => {
+        const im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = () => ok(im);
+        im.onerror = fail;
+        im.src = url;
+      }))).then(images => {
+        images.forEach((im, i) => {
+          if (im.width > MAX) { // للأجهزة الأضعف
+            const small = document.createElement("canvas");
+            small.width = MAX; small.height = MAX / 2;
+            small.getContext("2d").drawImage(im, 0, 0, MAX, MAX / 2);
+            im = small;
+          }
+          gl.activeTexture(gl.TEXTURE0 + i);
+          gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+          for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]])
+            gl.texParameteri(gl.TEXTURE_2D, a, b);
+          gl.uniform1i(U(["day", "night", "cloud"][i]), i);
+        });
+        window.globe3d = (cx, cy, R, spin, k, state) => {
+          const d = Math.min(devicePixelRatio || 1, 1.5), w = innerWidth * d | 0, h = innerHeight * d | 0;
+          if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+          gl.uniform3f(uBall, cx * d, h - cy * d, R * d);
+          gl.uniform3fv(uTint, state < 0 ? [1, .15, .1] : [0, 1, .55]);
+          gl.uniform1f(uSpin, spin % (Math.PI * 8));
+          gl.uniform1f(uK, k);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        };
+        dispatchEvent(new Event("resize"));
+      }).catch(() => { }); // بدون إنترنت يبقى كوكب النقط
+      cv.addEventListener("webglcontextlost", () => { window.globe3d = null; cv.remove(); });
     })();
   </script>
 
